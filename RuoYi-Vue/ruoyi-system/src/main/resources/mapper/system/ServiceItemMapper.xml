@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.ServiceItemMapper">
+    
+    <resultMap type="ServiceItem" id="ServiceItemResult">
+        <result property="id"    column="id"    />
+        <result property="title"    column="title"    />
+        <result property="detail"    column="detail"    />
+        <result property="feature"    column="feature"    />
+        <result property="gmtCreate"    column="gmt_create"    />
+        <result property="gmtModify"    column="gmt_modify"    />
+        <result property="deleted"    column="deleted"    />
+    </resultMap>
+
+    <sql id="selectServiceItemVo">
+        select id, title, detail, feature, gmt_create, gmt_modify, deleted from service_item
+    </sql>
+
+    <select id="selectServiceItemList" parameterType="ServiceItem" resultMap="ServiceItemResult">
+        <include refid="selectServiceItemVo"/>
+        <where>  
+            <if test="title != null  and title != ''"> and title = #{title}</if>
+            <if test="detail != null  and detail != ''"> and detail = #{detail}</if>
+            <if test="feature != null  and feature != ''"> and feature = #{feature}</if>
+            <if test="gmtCreate != null "> and gmt_create = #{gmtCreate}</if>
+            <if test="gmtModify != null "> and gmt_modify = #{gmtModify}</if>
+            <if test="deleted != null  and deleted != ''"> and deleted = #{deleted}</if>
+        </where>
+    </select>
+    
+    <select id="selectServiceItemById" parameterType="Long" resultMap="ServiceItemResult">
+        <include refid="selectServiceItemVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertServiceItem" parameterType="ServiceItem" useGeneratedKeys="true" keyProperty="id">
+        insert into service_item
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="detail != null and detail != ''">detail,</if>
+            <if test="feature != null">feature,</if>
+            <if test="deleted != null">deleted,</if>
+            gmt_create,
+            gmt_modify
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="detail != null and detail != ''">#{detail},</if>
+            <if test="feature != null">#{feature},</if>
+            <if test="deleted != null">#{deleted},</if>
+            now(),
+            now()
+         </trim>
+    </insert>
+
+    <update id="updateServiceItem" parameterType="ServiceItem">
+        update service_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="detail != null and detail != ''">detail = #{detail},</if>
+            <if test="feature != null">feature = #{feature},</if>
+            <if test="deleted != null">deleted = #{deleted},</if>
+            gmt_modify = now()
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteServiceItemById" parameterType="Long">
+        delete from service_item where id = #{id}
+    </delete>
+
+    <delete id="deleteServiceItemByIds" parameterType="String">
+        delete from service_item where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectServiceItemByIdList" resultMap="ServiceItemResult">
+        <include refid="selectServiceItemVo"/>
+        where id in
+        <foreach collection="serviceItemIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>
